@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Life RPG - Fitness Adventure</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="container">
+                <h1>⚔️ Real-Life RPG ⚔️</h1>
+                <p class="tagline">Turn Your Workouts Into Epic Adventures</p>
+
+                <div class="auth-forms">
+                    <div class="auth-form" id="login-form">
+                        <h2>Login</h2>
+                        <input type="text" id="login-username" placeholder="Username" required>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                        <button onclick="login()">Login</button>
+                    </div>
+
+                    <div class="auth-form" id="register-form">
+                        <h2>Register</h2>
+                        <input type="text" id="register-username" placeholder="Username" required>
+                        <input type="email" id="register-email" placeholder="Email" required>
+                        <input type="password" id="register-password" placeholder="Password" required>
+                        <button onclick="register()">Create Account</button>
+                    </div>
+                </div>
+                <div id="auth-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Character Creation Screen -->
+        <div id="character-creation-screen" class="screen">
+            <div class="container">
+                <h1>Create Your Hero</h1>
+                <p>Choose your character name to begin your fitness adventure!</p>
+                <input type="text" id="character-name" placeholder="Enter character name" maxlength="30">
+                <button onclick="createCharacter()">Begin Adventure</button>
+                <div id="character-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Main Game Screen -->
+        <div id="game-screen" class="screen">
+            <!-- Top Navigation -->
+            <nav class="top-nav">
+                <div class="nav-left">
+                    <h2 id="character-display-name">Hero</h2>
+                    <span class="level-badge">Lvl <span id="nav-level">1</span></span>
+                </div>
+                <div class="nav-center">
+                    <button class="nav-btn" onclick="showTab('world')">🗺️ World</button>
+                    <button class="nav-btn" onclick="showTab('exercise')">💪 Exercise</button>
+                    <button class="nav-btn" onclick="showTab('character')">👤 Character</button>
+                    <button class="nav-btn" onclick="showTab('party')">👥 Party</button>
+                </div>
+                <div class="nav-right">
+                    <button class="nav-btn" onclick="logout()">Logout</button>
+                </div>
+            </nav>
+
+            <!-- World Tab -->
+            <div id="world-tab" class="tab-content active">
+                <div id="game-canvas-container">
+                    <!-- Phaser game will be inserted here -->
+                </div>
+                <div class="world-info">
+                    <div class="info-panel">
+                        <h3>Your Location</h3>
+                        <p>Distance Traveled: <span id="total-distance">0</span> km</p>
+                        <p>Position: (<span id="pos-x">0</span>, <span id="pos-y">0</span>)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercise Tab -->
+            <div id="exercise-tab" class="tab-content">
+                <div class="exercise-container">
+                    <div class="exercise-log-section">
+                        <h2>Log Exercise</h2>
+
+                        <label>Exercise Type</label>
+                        <select id="exercise-type" onchange="updateExerciseForm()">
+                            <option value="cardio">Cardio (Running, Cycling, etc.)</option>
+                            <option value="strength">Strength Training (Weights)</option>
+                            <option value="bodyweight">Bodyweight Exercise</option>
+                            <option value="flexibility">Flexibility & Yoga</option>
+                            <option value="sports">Sports & Recreation</option>
+                        </select>
+
+                        <label>Exercise Name</label>
+                        <input type="text" id="exercise-name" placeholder="e.g., Morning Run, Bench Press">
+
+                        <div id="cardio-fields" class="exercise-fields">
+                            <label>Duration (minutes)</label>
+                            <input type="number" id="cardio-duration" min="1" placeholder="30">
+
+                            <label>Distance (km) - optional</label>
+                            <input type="number" id="cardio-distance" step="0.1" placeholder="5.0">
+
+                            <label>Steps - optional</label>
+                            <input type="number" id="cardio-steps" placeholder="5000">
+
+                            <label>Average Heart Rate - optional</label>
+                            <input type="number" id="cardio-hr" placeholder="140">
+                        </div>
+
+                        <div id="strength-fields" class="exercise-fields" style="display:none;">
+                            <label>Sets</label>
+                            <input type="number" id="strength-sets" min="1" placeholder="3">
+
+                            <label>Reps per Set</label>
+                            <input type="number" id="strength-reps" min="1" placeholder="10">
+
+                            <label>Weight (kg) - optional</label>
+                            <input type="number" id="strength-weight" step="0.5" placeholder="50">
+                        </div>
+
+                        <div id="bodyweight-fields" class="exercise-fields" style="display:none;">
+                            <label>Sets</label>
+                            <input type="number" id="bodyweight-sets" min="1" placeholder="3">
+
+                            <label>Reps per Set</label>
+                            <input type="number" id="bodyweight-reps" min="1" placeholder="15">
+
+                            <label>Duration (minutes) - optional</label>
+                            <input type="number" id="bodyweight-duration" placeholder="10">
+                        </div>
+
+                        <div id="flexibility-fields" class="exercise-fields" style="display:none;">
+                            <label>Duration (minutes)</label>
+                            <input type="number" id="flexibility-duration" min="1" placeholder="30">
+                        </div>
+
+                        <div id="sports-fields" class="exercise-fields" style="display:none;">
+                            <label>Duration (minutes)</label>
+                            <input type="number" id="sports-duration" min="1" placeholder="60">
+                        </div>
+
+                        <button class="primary-btn" onclick="logExercise()">Log Exercise & Gain XP!</button>
+
+                        <div class="fitbit-section">
+                            <hr>
+                            <h3>Fitbit Integration</h3>
+                            <p id="fitbit-status">Not connected</p>
+                            <button id="fitbit-connect-btn" onclick="connectFitbit()">Connect Fitbit</button>
+                            <button id="fitbit-sync-btn" onclick="syncFitbit()" style="display:none;">Sync Activities</button>
+                            <button id="fitbit-disconnect-btn" onclick="disconnectFitbit()" style="display:none;">Disconnect</button>
+                        </div>
+
+                        <div id="exercise-message" class="message"></div>
+                    </div>
+
+                    <div class="exercise-history-section">
+                        <h2>Recent Activities</h2>
+                        <div id="exercise-history">
+                            <p class="placeholder">No exercises logged yet. Start your adventure!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Character Tab -->
+            <div id="character-tab" class="tab-content">
+                <div class="character-container">
+                    <div class="character-stats-section">
+                        <h2 id="character-name-display">Hero</h2>
+                        <div class="level-display">
+                            <span class="level-big">Level <span id="char-level">1</span></span>
+                        </div>
+
+                        <div class="xp-bar">
+                            <div class="xp-fill" id="xp-fill" style="width: 0%"></div>
+                            <span class="xp-text" id="xp-text">0 / 100 XP</span>
+                        </div>
+
+                        <div class="resources">
+                            <div class="resource">
+                                <label>❤️ Health</label>
+                                <div class="resource-bar">
+                                    <div class="resource-fill health" id="health-fill"></div>
+                                    <span id="health-text">100/100</span>
+                                </div>
+                            </div>
+                            <div class="resource">
+                                <label>✨ Mana</label>
+                                <div class="resource-bar">
+                                    <div class="resource-fill mana" id="mana-fill"></div>
+                                    <span id="mana-text">50/50</span>
+                                </div>
+                            </div>
+                            <div class="resource">
+                                <label>⚡ Energy</label>
+                                <div class="resource-bar">
+                                    <div class="resource-fill energy" id="energy-fill"></div>
+                                    <span id="energy-text">100/100</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <span class="stat-icon">💪</span>
+                                <span class="stat-name">Strength</span>
+                                <span class="stat-value" id="stat-strength">10</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon">🏃</span>
+                                <span class="stat-name">Agility</span>
+                                <span class="stat-value" id="stat-agility">10</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon">🛡️</span>
+                                <span class="stat-name">Stamina</span>
+                                <span class="stat-value" id="stat-stamina">10</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon">🧠</span>
+                                <span class="stat-name">Intelligence</span>
+                                <span class="stat-value" id="stat-intelligence">10</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon">🔮</span>
+                                <span class="stat-name">Wisdom</span>
+                                <span class="stat-value" id="stat-wisdom">10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="skills-section">
+                        <h2>Skill Trees</h2>
+                        <p class="skill-points">Available Skill Points: <span id="skill-points">0</span></p>
+
+                        <div id="skill-trees-container">
+                            <!-- Skill trees will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Party Tab -->
+            <div id="party-tab" class="tab-content">
+                <div class="party-container">
+                    <div id="no-party-section">
+                        <h2>Join the Adventure Together!</h2>
+                        <p>Create or join a party to adventure with friends</p>
+
+                        <div class="party-actions">
+                            <div class="create-party-form">
+                                <h3>Create New Party</h3>
+                                <input type="text" id="new-party-name" placeholder="Party Name">
+                                <button onclick="createParty()">Create Party</button>
+                            </div>
+
+                            <div class="party-list">
+                                <h3>Available Parties</h3>
+                                <div id="available-parties">
+                                    <p class="placeholder">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="in-party-section" style="display:none;">
+                        <h2 id="party-name-display">Party Name</h2>
+                        <p>Leader: <span id="party-leader">-</span></p>
+
+                        <div class="party-members-list">
+                            <h3>Members</h3>
+                            <div id="party-members">
+                                <!-- Members will be loaded here -->
+                            </div>
+                        </div>
+
+                        <button class="danger-btn" onclick="leaveParty()">Leave Party</button>
+                    </div>
+
+                    <div id="party-message" class="message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
